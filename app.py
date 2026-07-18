@@ -12,15 +12,18 @@ SEARCH_ENGINE_CX = os.environ.get('SEARCH_ENGINE_CX')
 # Function to fetch and process Google Search results
 def get_google_summary(search_topic):
     try:
-        # Check if keys are actually loaded from environment variables
-        if not GOOGLE_API_KEY or not SEARCH_ENGINE_CX:
+        # Check and strip any hidden spaces from environment variables
+        api_key = GOOGLE_API_KEY.strip() if GOOGLE_API_KEY else None
+        cx_id = SEARCH_ENGINE_CX.strip() if SEARCH_ENGINE_CX else None
+        
+        if not api_key or not cx_id:
             return None, "KEYS_MISSING"
             
         url = "https://www.googleapis.com/customsearch/v1"
         params = {
-            'q': search_topic,
-            'key': GOOGLE_API_KEY,
-            'cx': SEARCH_ENGINE_CX,
+            'q': str(search_topic),
+            'key': str(api_key),
+            'cx': str(cx_id),
             'num': 4
         }
         
@@ -33,7 +36,6 @@ def get_google_summary(search_topic):
             if not items:
                 return None, "NO_RESULTS"
 
-            # Clean and combine snippets cleanly
             snippets = []
             for item in items:
                 snippet = item.get('snippet', '')
@@ -49,7 +51,7 @@ def get_google_summary(search_topic):
             
             return summary_text, "OK"
         else:
-            # Return the exact error code from Google for debugging
+            # Yeh line humein details degi agar abhi bhi error aaya
             return None, f"API_ERROR_{response.status_code}"
             
     except Exception as e:
