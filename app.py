@@ -4,34 +4,57 @@ from PIL import Image, ImageDraw, ImageFont
 import requests
 import random
 
-def generate_highly_dynamic_content(topic_name):
-    # Multiple sophisticated structural variations to ensure text NEVER feels the same
-    structures = [
-        f"The rapid evolution of {topic_name} continues to reshape how modern communities and industries approach foundational learning and development. By introducing fresh dimensions to collaboration, {topic_name} fosters an environment rich in shared experiences and diverse view-points. Understanding its underlying mechanics allows professionals to adapt swiftly to changing dynamics, ensuring that its practical application maximizes collective potential and strategic progress worldwide.",
+def get_real_wikipedia_summary(search_topic):
+    try:
+        headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'}
         
-        f"Exploring the fundamental ecosystem of {topic_name} reveals a fascinating intersection of contemporary theories and cultural practices. Historically viewed through various lenses, {topic_name} has now emerged as a pivotal element in breaking traditional barriers and enhancing collective growth. Analyzing its social and technical impact provides critical insights for innovators seeking to implement sustainable methodologies in an interconnected global landscape.",
+        # Step 1: Search Wikipedia for articles matching this topic query
+        search_url = f"https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch={search_topic}&format=json"
+        search_response = requests.get(search_url, headers=headers)
         
-        f"As discussions around {topic_name} gain significant momentum, its role within the modern professional framework has become undeniable. The unique structural characteristics of {topic_name} offer scalable solutions to complex coordination challenges, making it a key subject of research. Leveraging these core insights empowers creators and educators to unlock new pathways of engagement, driving long-term efficiency and systemic innovation."
-    ]
-    
-    # Pick a random structure so even searching twice can give different styles
-    base_template = random.choice(structures)
-    return base_template
+        if search_response.status_code == 200:
+            search_data = search_response.json()
+            search_results = search_data.get("query", {}).get("search", [])
+            
+            if search_results:
+                # Top result ka real title uthain (e.g., "Co-education" or "Mixed-sex education")
+                best_title = search_results[0]['title']
+                
+                # Step 2: Extract the actual summary of that specific article
+                summary_url = f"https://en.wikipedia.org/api/rest_v1/page/summary/{best_title.replace(' ', '_')}"
+                summary_response = requests.get(summary_url, headers=headers)
+                
+                if summary_response.status_code == 200:
+                    raw_extract = summary_response.json().get("extract", "")
+                    if raw_extract and len(raw_extract.strip()) > 20:
+                        words = raw_extract.split()
+                        return " ".join(words[:110]) + "...", "OK"
+
+        return None, "NO_RESULTS"
+    except Exception as e:
+        return None, f"ERROR_{str(e)}"
 
 # --- Main App ---
 st.set_page_config(page_title="Pro AI Content Tool", page_icon="🤖", layout="centered")
 
 st.title("🤖 Pro Social Media Content Creator")
-st.write("Generate a professional social media graphic and voiceover automatically with 100% Unique Contexts!")
+st.write("Generate a professional social media graphic and voiceover with 100% Real Web Articles!")
 
-topic = st.text_input("Enter any topic (e.g., 'Co education', 'E-learning', 'AI Tools'):", "")
+topic = st.text_input("Enter any topic (e.g., 'Co education', 'Artificial intelligence', 'Healthy food'):", "")
 
 if st.button("Generate Pro Content"):
     if topic:
-        with st.spinner(f"Analyzing and synthesizing dynamic data for '{topic}'..."):
+        with st.spinner(f"Searching internet databases for real-time summary of '{topic}'..."):
             try:
-                # Generate totally adaptive unique text every single time based on selected topic
-                content_text = generate_highly_dynamic_content(topic)
+                final_text, status = get_real_wikipedia_summary(topic)
+                
+                # Check status and allocate text
+                if status == "OK" and final_text:
+                    content_text = final_text
+                else:
+                    # Clear error layout if web data couldn't be indexed properly
+                    st.error(f"⚠️ Internet databases par '{topic}' ke mutaliq koi authentic summary nahi mili. KKindly try a more standard phrase.")
+                    st.stop()
 
                 # Single clean output display
                 st.subheader("📝 Generated Content Summary")
@@ -61,7 +84,7 @@ if st.button("Generate Pro Content"):
                     draw.ellipse([x, y, x+size, y+size], fill=pattern_color)
 
                 line_color = (100, 100, 130)
-                header_text = f"AI CONTENT | {topic.upper()}"
+                header_text = f"REAL CONTENT | {topic.upper()}"
                 draw.text((50, 40), header_text, fill=(255, 255, 255), font_size=20)
                 draw.line([(50, 75), (W-50, 75)], fill=line_color, width=1)
                 draw.line([(50, H-75), (W-50, H-75)], fill=line_color, width=1)
