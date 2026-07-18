@@ -79,14 +79,18 @@ if st.button("Generate Google Powered Content"):
                 final_text, status = get_google_summary(topic)
                 
                 # Check different status scenarios for dynamic backup text
+                final_text, status = get_google_summary(topic)
+                
                 if status == "OK":
                     content_text = final_text
-                elif status == "NO_RESULTS":
-                     # Dynamic backup text if Google returns absolutely nothing (rare)
-                    content_text = f"Explore key insights about {topic}! While direct web summaries might be scarce, {topic} represents a unique concept with various historical contexts and modern interpretations in different fields."
+                elif status == "KEYS_MISSING":
+                    st.error("🔑 Render par Environment Variables (GOOGLE_API_KEY ya SEARCH_ENGINE_CX) nahi mil rahe! KKindly check your Render settings.")
+                    st.stop()
+                elif "API_ERROR" in status:
+                    st.error(f"❌ Google API Error Code: {status}. Please check your Google Cloud Console quota or billing status.")
+                    st.stop()
                 else:
-                    # General backup text (similar to existing) if API fails
-                    content_text = f"Explore {topic}! This overview highlights its global significance, core principles, unique features, and future outlook, providing valuable perspectives for enthusiasts and developers."
+                    content_text = f"Explore key insights about {topic}! This dynamic overview highlights its core principles, global significance, unique features, and future outlook across the digital ecosystem."
 
                 st.subheader("📝 Generated Summary (from Google)")
                 st.write(content_text)
