@@ -5,11 +5,9 @@ import requests
 import os
 import random
 
-# --- CONFIGURATION (You need to create these in Google Cloud Console) ---
-# Replace with your actual Google Custom Search API Key
-GOOGLE_API_KEY = "YOUR_GOOGLE_API_KEY" 
-# Replace with your actual Custom Search Engine CX ID
-SEARCH_ENGINE_CX = "YOUR_SEARCH_ENGINE_CX_ID"
+# --- CONFIGURATION (Render Environment Variables se keys pick karega) ---
+GOOGLE_API_KEY = os.environ.get('GOOGLE_API_KEY')
+SEARCH_ENGINE_CX = os.environ.get('SEARCH_ENGINE_CX')
 
 # Function to fetch and process Google Search results
 def get_google_summary(search_topic):
