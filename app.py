@@ -12,13 +12,16 @@ SEARCH_ENGINE_CX = os.environ.get('SEARCH_ENGINE_CX')
 # Function to fetch and process Google Search results
 def get_google_summary(search_topic):
     try:
-        # Base URL for Google Custom Search JSON API
+        # Check if keys are actually loaded from environment variables
+        if not GOOGLE_API_KEY or not SEARCH_ENGINE_CX:
+            return None, "KEYS_MISSING"
+            
         url = "https://www.googleapis.com/customsearch/v1"
         params = {
             'q': search_topic,
             'key': GOOGLE_API_KEY,
             'cx': SEARCH_ENGINE_CX,
-            'num': 4 # Fetch top 4 results for better relevance
+            'num': 4
         }
         
         response = requests.get(url, params=params)
@@ -27,28 +30,30 @@ def get_google_summary(search_topic):
             data = response.json()
             items = data.get('items', [])
             
-            # If no results found
             if not items:
                 return None, "NO_RESULTS"
 
-            # Combine snippets from multiple sources for a richer summary
-            # and clean up some extra text
-            snippets = [item.get('snippet', '') for item in items]
+            # Clean and combine snippets cleanly
+            snippets = []
+            for item in items:
+                snippet = item.get('snippet', '')
+                if snippet:
+                    snippets.append(snippet)
             
-            # Simple summarization: Join snippets, and cut after a certain number of words
+            if not snippets:
+                return None, "NO_RESULTS"
+                
             full_text = " ".join(snippets)
-            
-            # Limit the final text to roughly 110 words for social media
             words = full_text.split()
             summary_text = " ".join(words[:110]) + "..."
             
             return summary_text, "OK"
         else:
-            return None, "API_ERROR"
+            # Return the exact error code from Google for debugging
+            return None, f"API_ERROR_{response.status_code}"
             
     except Exception as e:
-        st.error(f"Error fetching Google Search results: {e}")
-        return None, "EXCEPT"
+        return None, f"EXCEPT_{str(e)}"
 
 # --- Main App ---
 
